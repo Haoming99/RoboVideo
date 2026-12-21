@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robovideo"
+version = "0.0.1"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow", "imageio", "imageio-ffmpeg", "tqdm"]
+
+[project.optional-dependencies]
+data = ["tensorflow-cpu", "tensorflow-datasets", "gcsfs"]
+gen = ["torch", "diffusers>=0.36", "transformers", "accelerate", "peft", "ftfy"]
+detect = ["torch", "transformers", "scikit-learn", "matplotlib"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["robovideo*"]
