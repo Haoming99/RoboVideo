@@ -69,7 +69,7 @@ def _libero():
         from libero.libero import benchmark, get_libero_path
     except ImportError as e:  # pragma: no cover - depends on the GPU machine
         raise ImportError(
-            "LIBERO is not installed. See docs/utility_pilot.md (setup) for the install steps."
+            "LIBERO is not installed. See docs/internal/utility_pilot.md (setup) for the install steps."
         ) from e
     return benchmark, get_libero_path
 

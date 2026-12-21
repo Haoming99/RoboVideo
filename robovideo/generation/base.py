@@ -63,6 +63,8 @@ def to_uint8_frames(frames) -> np.ndarray:
     if isinstance(frames, list) and frames and hasattr(frames[0], "size"):
         return np.stack([np.asarray(f.convert("RGB")) for f in frames])
     arr = np.asarray(frames)
+    if arr.ndim == 5:          # (1, T, H, W, C) batch of one
+        arr = arr[0]
     if arr.dtype != np.uint8:
         arr = (np.clip(arr, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
     return arr

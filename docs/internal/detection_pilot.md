@@ -1,3 +1,5 @@
+> **Internal research runbook. Not part of the dataset build:** if you are building the dataset, use [docs/dataset_build.md](../dataset_build.md) instead.
+
 # Detection pilot runbook (real vs generated robot videos)
 
 This page is everything needed to run the detection pilot on a GPU machine and send

@@ -1,3 +1,5 @@
+> **Internal research runbook. Not part of the dataset build:** if you are building the dataset, use [docs/dataset_build.md](../dataset_build.md) instead.
+
 # Utility pilot: do generated robot videos help policy learning?
 
 This runbook is self-contained: someone with GPU access can run the whole pilot from it.
