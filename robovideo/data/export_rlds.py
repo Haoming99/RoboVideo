@@ -65,13 +65,13 @@ def _episode_meta(ep: dict) -> dict:
 
 
 def export(dataset: str, num_episodes: int, out: str, min_seconds: float, max_seconds: float,
-           split: str = "train", seed: int = 0) -> list[ClipRecord]:
+           split: str = "train", seed: int = 0, data_dir: str = "") -> list[ClipRecord]:
     import tensorflow as tf
     import tensorflow_datasets as tfds
 
     tf.config.set_visible_devices([], "GPU")
     spec = SPECS[dataset]
-    builder = tfds.builder_from_directory(spec.gcs_dir)
+    builder = tfds.builder_from_directory(data_dir or spec.gcs_dir)
     ds = builder.as_dataset(
         split=split, shuffle_files=True,
         read_config=tfds.ReadConfig(shuffle_seed=seed, interleave_cycle_length=4),
@@ -120,8 +120,9 @@ def main() -> None:
     p.add_argument("--split", default="train")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--append", action="store_true", help="append to an existing real.jsonl")
+    p.add_argument("--data_dir", default="", help="local copy of the RLDS version dir, if GCS streaming fails")
     a = p.parse_args()
-    recs = export(a.dataset, a.num_episodes, a.out, a.min_seconds, a.max_seconds, a.split, a.seed)
+    recs = export(a.dataset, a.num_episodes, a.out, a.min_seconds, a.max_seconds, a.split, a.seed, a.data_dir)
     write_manifest(f"{a.out}/real.jsonl", recs, append=a.append)
 
 
