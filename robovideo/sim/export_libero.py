@@ -42,30 +42,30 @@ def rerender(task: lu.TaskInfo, states: np.ndarray, resolution: int) -> np.ndarr
 
 def manifest_row(task: lu.TaskInfo, demo_key: str, clip_path: Path, first_frame: Path,
                  num_frames: int, resolution: int, video_stride: int, split: str) -> dict:
-    """One real-clip row. Field names follow the shared manifest agreed with the
-    detection thread; keep LIBERO-only fields in ``extras``."""
+    """One real-clip row in the shared manifest format (robovideo/data/manifest.py).
+
+    Paths are relative to the manifest file, which lives in ``--out_dir``. LIBERO-only
+    fields (HDF5 path, demo key, prompt) go in ``extras``."""
     clip_id = f"libero/{task.suite}/{task.task_id:02d}/{demo_key}"
     return {
         "clip_id": clip_id,
         "source": "libero",
-        "is_generated": False,
+        "is_real": True,
         "generator": None,
         "pair_id": clip_id,
         "split": split,
         "suite": task.suite,
         "task_id": task.task_id,
         "instruction": task.language,
-        "prompt": libero_prompt(task.language),
         "first_frame": str(first_frame),
-        "video_path": str(clip_path),
+        "path": str(clip_path),
         "fps": CONTROL_HZ / video_stride,
         "frame_stride": video_stride,
         "num_frames": num_frames,
         "resolution": [resolution, resolution],
         "seed": None,
         "generator_checkpoint": None,
-        "extras": {"hdf5": task.demo_file, "demo_key": demo_key},
-        "meta": {},
+        "extras": {"hdf5": task.demo_file, "demo_key": demo_key, "prompt": libero_prompt(task.language)},
     }
 
 
@@ -112,7 +112,7 @@ def main(argv=None):
             write_mp4(clip_path, clip, fps=CONTROL_HZ / args.video_stride)
             first = out / "first_frames" / f"{stem}.png"
             write_png(first, frames[0])
-            rows.append(manifest_row(task, demo.demo_key, clip_path, first, len(clip),
+            rows.append(manifest_row(task, demo.demo_key, clip_path.relative_to(out), first.relative_to(out), len(clip),
                                      args.resolution, args.video_stride, args.split))
 
             if args.cosmos_dir and (args.cosmos_max_demos is None or demo_idx < args.cosmos_max_demos):

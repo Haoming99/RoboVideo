@@ -54,8 +54,8 @@ def run_shard(a, jobs: list[dict]):
                 f.write(json.dumps({
                     "inference_type": "image2world",
                     "name": j["name"],
-                    "prompt": r["prompt"],
-                    "input_path": str(Path(r["first_frame"]).resolve()),
+                    "prompt": r["extras"]["prompt"],
+                    "input_path": str((Path(a.real_manifest).parent / r["first_frame"]).resolve()),
                     "seed": j["seed"],
                     "guidance": a.guidance,
                     "num_output_frames": a.num_frames,
@@ -85,15 +85,16 @@ def run_shard(a, jobs: list[dict]):
         rows.append({
             **r,
             "clip_id": f"{r['clip_id']}/{GENERATOR}/s{j['seed']}",
-            "is_generated": True,
+            "is_real": False,
             "generator": GENERATOR,
             "pair_id": r["clip_id"],
-            "video_path": str(dst),
+            "path": str(dst.relative_to(out)),
+            "first_frame": str((Path(a.real_manifest).parent / r["first_frame"]).resolve()),
             "num_frames": len(frames),
             "resolution": [a.out_resolution, a.out_resolution],
             "seed": j["seed"],
             "generator_checkpoint": str(a.checkpoint),
-            "meta": {**(r.get("meta") or {}), "gen_resolution": [a.height, a.width], "guidance": a.guidance},
+            "extras": {**(r.get("extras") or {}), "gen_resolution": [a.height, a.width], "guidance": a.guidance},
         })
     with open(out / f"manifest_shard{a.shard}.jsonl", "w") as f:
         for r in rows:

@@ -186,7 +186,7 @@ def label(args):
     jobs = []
     if args.manifest:
         rows = [json.loads(l) for l in open(args.manifest) if l.strip()]
-        rows = [r for r in rows if r.get("is_generated", True)]
+        rows = [dict(r, _root=str(Path(args.manifest).parent)) for r in rows if not r.get("is_real", False)]
         jobs = rows[args.shard::args.num_shards]
     else:
         jobs = sorted(glob.glob(args.traj_glob))[args.shard::args.num_shards]
@@ -195,7 +195,7 @@ def label(args):
         if isinstance(job, dict):  # a generated clip from the manifest
             if int(job.get("frame_stride") or s) != s:
                 raise ValueError(f"clip {job['clip_id']} has stride {job.get('frame_stride')}, IDM expects {s}")
-            frames = resize_frames(read_mp4(job["video_path"]), model.cfg.image_size)
+            frames = resize_frames(read_mp4(Path(job["_root"]) / job["path"]), model.cfg.image_size)
             extras = job.get("extras") or {}
             meta = {"clip_id": job["clip_id"], "pair_id": job.get("pair_id"), "generator": job.get("generator"),
                     "generator_checkpoint": job.get("generator_checkpoint"), "seed": job.get("seed"),

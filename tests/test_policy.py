@@ -118,8 +118,8 @@ def test_idm_train_and_label(tmp_path):
     f, _ = fake_episode(999)
     clip = tmp_path / "gen.mp4"
     write_mp4(clip, f[::2], fps=10)
-    row = {"clip_id": "libero/libero_spatial/00/demo_0/gen/s1000", "is_generated": True, "suite": "libero_spatial",
-           "task_id": 0, "instruction": "task 0", "video_path": str(clip), "frame_stride": 2,
+    row = {"clip_id": "libero/libero_spatial/00/demo_0/gen/s1000", "is_real": False, "suite": "libero_spatial",
+           "task_id": 0, "instruction": "task 0", "path": "gen.mp4", "frame_stride": 2,
            "pair_id": "libero/libero_spatial/00/demo_0", "extras": {"hdf5": "x.hdf5", "demo_key": "demo_0"}}
     (tmp_path / "m.jsonl").write_text(json.dumps(row) + "\n")
     idm.main(["label", "--ckpt", str(ck), "--manifest", str(tmp_path / "m.jsonl"), "--out_dir", str(tmp_path / "g"),
