@@ -11,13 +11,13 @@
 #   bash scripts/policy/run_pilot.sh policies    # 3 GPUs, 20 runs
 #   bash scripts/policy/run_pilot.sh summarize
 #
-# See docs/utility_pilot.md for what each stage produces and the GPU-hour estimates.
+# See docs/internal/utility_pilot.md for what each stage produces and the GPU-hour estimates.
 set -euo pipefail
 
 STAGE=${1:?stage}
 NUM_GPUS=${NUM_GPUS:-3}
 COSMOS_REPO=${COSMOS_REPO:-$HOME/cosmos-predict2.5}
-# Python of the cosmos-predict2.5 environment (its own uv/conda env, see docs/utility_pilot.md).
+# Python of the cosmos-predict2.5 environment (its own uv/conda env, see docs/internal/utility_pilot.md).
 export COSMOS_PYTHON=${COSMOS_PYTHON:-$COSMOS_REPO/.venv/bin/python}
 SUITE=libero_spatial
 REAL=data/libero/$SUITE

@@ -76,3 +76,28 @@ def test_end_to_end_dummy(tmp_path):
               "--out", str(tmp_path / "res"))
     assert "in_dist" in res.stdout
     assert json.loads((tmp_path / "res/results.json").read_text())[0]["in_dist"]["all"]["n"] > 0
+
+
+def test_package_dummy(tmp_path):
+    """Real clips -> dummy twins -> package: matched clips align per pair and names are blind."""
+    rng = np.random.default_rng(1)
+    rows = []
+    from robovideo.data.video_io import save_image
+    for i in range(3):
+        frames = rng.integers(0, 255, (30, 90, 160, 3), dtype=np.uint8)
+        write_video(tmp_path / f"real/r{i}.mp4", frames, fps=5)
+        save_image(tmp_path / f"real/r{i}.png", frames[0])
+        rows.append(ClipRecord(clip_id=f"r{i}", source="bridge", is_real=True, path=f"real/r{i}.mp4",
+                               first_frame=f"real/r{i}.png", fps=5, num_frames=30, resolution=[90, 160]))
+    write_manifest(tmp_path / "real.jsonl", rows)
+    run = lambda *a: subprocess.run([sys.executable, "-m", *a], check=True, capture_output=True, text=True)
+    run("robovideo.generation.run", "--manifest", str(tmp_path / "real.jsonl"), "--generator", "dummy")
+    run("robovideo.data.merge", str(tmp_path / "all.jsonl"), str(tmp_path / "real.jsonl"),
+        str(tmp_path / "gen/dummy/shard0.jsonl"))
+    run("robovideo.data.package", "--manifest", str(tmp_path / "all.jsonl"), "--out", str(tmp_path / "rel"))
+    labels = [json.loads(l) for l in open(tmp_path / "rel/labels.jsonl")]
+    assert len(labels) == 6 and {l["label"] for l in labels} == {"real", "generated"}
+    shapes = {l["blind_id"]: read_video(tmp_path / f"rel/matched/{l['blind_id']}.mp4").shape for l in labels}
+    assert len(set(shapes.values())) == 1                     # same shape for real and generated
+    assert all("r" not in b[:1] for b in shapes)              # opaque names
+    assert (tmp_path / "rel/SHA256SUMS").exists()
