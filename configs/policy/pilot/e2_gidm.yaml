@@ -1,0 +1,4 @@
+# E2 G-IDM: one generated clip per demo 10-49 first frame, IDM actions
+inherit: base.yaml
+data:
+  - {name: gen_idm, glob: 'data/gen/cosmos_lora/libero_spatial/traj/gen_idm/*__s1000.npz', offset: 10, per_task: 40}

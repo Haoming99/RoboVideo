@@ -1,0 +1,4 @@
+# E2 R-GT: real demos 10-49, true actions, stride 2 (upper bound)
+inherit: base.yaml
+data:
+  - {name: real, glob: 'data/libero/libero_spatial/traj/real/*.npz', offset: 10, per_task: 40, stride: 2}

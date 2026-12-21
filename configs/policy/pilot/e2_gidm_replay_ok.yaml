@@ -1,0 +1,4 @@
+# E2: only G-IDM clips whose replayed actions solve the task
+inherit: base.yaml
+data:
+  - {name: gen_idm_ok, glob: 'data/gen/cosmos_lora/libero_spatial/traj/gen_idm_by_replay/success_true/*__s1000.npz', offset: 0, per_task: 40}

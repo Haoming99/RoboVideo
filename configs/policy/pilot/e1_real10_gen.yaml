@@ -1,0 +1,5 @@
+# E1: 10 real demos + 200 generated (IDM-labelled) per task
+inherit: base.yaml
+data:
+  - {name: real, glob: 'data/libero/libero_spatial/traj/real/*.npz', per_task: 10}
+  - {name: gen_idm, glob: 'data/gen/cosmos_lora/libero_spatial/traj/gen_idm/*.npz', per_task: 200}

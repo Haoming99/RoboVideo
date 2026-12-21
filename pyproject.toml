@@ -12,6 +12,7 @@ dependencies = ["numpy", "pillow", "imageio", "imageio-ffmpeg", "tqdm"]
 data = ["tensorflow-cpu", "tensorflow-datasets", "gcsfs"]
 gen = ["torch", "diffusers>=0.36", "transformers", "accelerate", "peft", "ftfy", "huggingface_hub", "sentencepiece", "imageio[pyav]"]
 detect = ["torch", "transformers", "scikit-learn", "matplotlib"]
+policy = ["torch", "torchvision", "h5py", "pyyaml"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

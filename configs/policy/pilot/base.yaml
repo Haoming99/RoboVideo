@@ -1,0 +1,16 @@
+# Shared settings for every pilot condition. Only `data` differs between conditions.
+suite: libero_spatial
+num_tasks: 10
+steps: 30000
+batch_size: 64
+lr: 1.0e-4
+ema_decay: 0.999
+num_workers: 8
+data_seed: 0
+model:
+  horizon: 16
+  n_action_steps: 8
+  image_size: 128
+eval:
+  n_episodes: 50
+  save_videos: 2
