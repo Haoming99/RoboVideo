@@ -13,6 +13,7 @@ data = ["tensorflow-cpu", "tensorflow-datasets", "gcsfs"]
 gen = ["torch", "diffusers>=0.43", "cosmos_guardrail", "transformers", "accelerate", "peft", "ftfy", "huggingface_hub", "sentencepiece", "imageio[pyav]"]
 detect = ["torch", "transformers", "scikit-learn", "matplotlib"]
 policy = ["torch", "torchvision", "h5py", "pyyaml"]
+gemini = ["google-genai>=1.0", "tqdm"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

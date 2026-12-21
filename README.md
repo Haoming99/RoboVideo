@@ -19,7 +19,7 @@ frame and instruction by the newest open video models (Cosmos3-Nano, Wan2.2-I2V-
 | `robovideo/data/` | clip manifest format, real-dataset exporters (DROID, Bridge, Fractal), video IO, dataset packaging |
 | `robovideo/generation/` | paired generation from first frame + instruction (Cosmos 3, Cosmos-Predict2.5, Wan2.2) |
 | `scripts/dataset/` | the dataset build script |
-| `robovideo/detection/` | internal: detection baselines and evaluation |
+| `robovideo/detection/` | internal: detection baselines and evaluation; `gemini/` runs Gemini as a zero-shot detector (`docs/internal/gemini_eval.md`) |
 | `robovideo/policy/`, `robovideo/sim/`, `scripts/policy/` | internal: policy-learning study (LIBERO) |
 | `docs/internal/` | internal runbooks, not part of the dataset build |
 

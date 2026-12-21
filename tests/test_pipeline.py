@@ -101,3 +101,26 @@ def test_package_dummy(tmp_path):
     assert len(set(shapes.values())) == 1                     # same shape for real and generated
     assert all("r" not in b[:1] for b in shapes)              # opaque names
     assert (tmp_path / "rel/SHA256SUMS").exists()
+
+
+def test_gemini_mock_end_to_end(tmp_path):
+    """Packaged dataset -> mock Gemini (single + pair) -> evaluate."""
+    test_package_dummy(tmp_path)
+    rel = tmp_path / "rel"
+    run = lambda *a: subprocess.run([sys.executable, "-m", *a], check=True, capture_output=True, text=True)
+    for proto in ("single", "pair"):
+        run("robovideo.detection.gemini.run", "--dataset", str(rel), "--mock", "--model", "mock",
+            "--protocol", proto, "--out", str(tmp_path / "gem"))
+        run("robovideo.detection.gemini.evaluate", "--dataset", str(rel),
+            "--results", str(tmp_path / f"gem/mock/{proto}_v1.jsonl"), "--out", str(tmp_path / f"rep_{proto}"))
+        m = json.loads((tmp_path / f"rep_{proto}/metrics.json").read_text())
+        assert "all" in m["breakdown"]
+
+
+def test_gemini_reply_parsing():
+    from robovideo.detection.gemini.client import parse_json
+    from robovideo.detection.gemini.evaluate import clip_score
+    assert parse_json('```json\n{"p_generated": 0.8}\n```') == {"p_generated": 0.8}
+    assert parse_json('Sure. {"p_generated": 0.2, "verdict": "real"} done')["verdict"] == "real"
+    assert parse_json("no json") is None
+    assert clip_score({"p_generated": 85}) == 0.85 and clip_score({"p_generated": "x"}) is None
