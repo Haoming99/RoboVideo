@@ -111,7 +111,8 @@ def main() -> None:
                 num_frames=len(frames), resolution=list(frames.shape[1:3]), generator=gname,
                 generator_checkpoint=a.checkpoint or a.lora, pair_id=real.clip_id, seed=seed,
                 suite=real.suite, task_id=real.task_id,
-                extras={"prompt": prompt, "gen_seconds": round(dt, 1),
+                # Real row's extras are carried over (e.g. LIBERO hdf5 path / demo key for sim replay).
+                extras={**real.extras, "prompt": prompt, "gen_seconds": round(dt, 1),
                         "strength": a.strength if a.init_video else None},
             )], append=True)
 
