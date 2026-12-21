@@ -1,0 +1,4 @@
+# E2 G-replay: IDM actions of G-IDM executed in the simulator and re-rendered
+inherit: base.yaml
+data:
+  - {name: gen_replay, glob: 'data/gen/cosmos_lora/libero_spatial/traj/gen_replay/*__s1000.npz', offset: 10, per_task: 40}

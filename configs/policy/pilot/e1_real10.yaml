@@ -1,0 +1,4 @@
+# E1: 10 real demos per task (demos 0-9)
+inherit: base.yaml
+data:
+  - {name: real, glob: 'data/libero/libero_spatial/traj/real/*.npz', per_task: 10}

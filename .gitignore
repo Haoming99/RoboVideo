@@ -6,3 +6,9 @@ datasets/
 *.mp4
 *.png
 !docs/**/*.png
+
+# policy-learning outputs
+/data/
+/runs/
+*.npz
+*.pt

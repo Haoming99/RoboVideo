@@ -1,0 +1,14 @@
+# IDM for the pilot: trained on LIBERO-90 (all demos) + LIBERO-Spatial demos 0-9,
+# exactly the real data the video model is fine-tuned on.
+out_dir: runs/idm/pilot_spatial
+seed: 0
+steps: 30000
+batch_size: 128
+lr: 3.0e-4
+num_workers: 8
+model: {frame_stride: 2, context: 1, image_size: 128}
+data:
+  - {name: libero90, glob: 'data/libero/libero_90/traj/real/*.npz'}
+  - {name: spatial_0_9, glob: 'data/libero/libero_spatial/traj/real/*.npz', per_task: 10}
+val_data:
+  - {name: spatial_10_49, glob: 'data/libero/libero_spatial/traj/real/*.npz', offset: 10, per_task: 40}

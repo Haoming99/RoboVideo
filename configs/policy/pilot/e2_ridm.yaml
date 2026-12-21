@@ -1,0 +1,4 @@
+# E2 R-IDM: real demos 10-49, IDM actions (isolates label error)
+inherit: base.yaml
+data:
+  - {name: real_idm, glob: 'data/libero/libero_spatial/traj/real_idm/*.npz', offset: 10, per_task: 40}
