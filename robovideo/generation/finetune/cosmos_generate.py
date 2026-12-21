@@ -28,7 +28,8 @@ from pathlib import Path
 
 from robovideo.sim.video_io import read_mp4, resize_frames, write_mp4
 
-GENERATOR = "cosmos-predict2.5-2b-libero-lora"
+GENERATOR_LORA = "cosmos-predict2.5-2b-libero-lora"
+GENERATOR_BASE = "cosmos-predict2.5-2b-zeroshot"
 
 
 def plan(rows: list[dict], samples_per_frame: int, base_seed: int) -> list[dict]:
@@ -42,6 +43,7 @@ def plan(rows: list[dict], samples_per_frame: int, base_seed: int) -> list[dict]
 
 
 def run_shard(a, jobs: list[dict]):
+    gen_name = GENERATOR_LORA if a.checkpoint else GENERATOR_BASE
     out = Path(a.out_dir)
     raw = out / "raw"
     raw.mkdir(parents=True, exist_ok=True)
@@ -62,8 +64,9 @@ def run_shard(a, jobs: list[dict]):
                     "resolution": f"{a.height},{a.width}",
                 }) + "\n")
         cmd = [a.cosmos_python, "examples/inference.py", "-i", str(spec.resolve()), "-o", str(raw.resolve()),
-               "--checkpoint-path", str(Path(a.checkpoint).resolve()), "--experiment", a.experiment,
                "--disable-guardrails"]
+        if a.checkpoint:  # LoRA-fine-tuned model; without it, the zero-shot base model is used
+            cmd += ["--checkpoint-path", str(Path(a.checkpoint).resolve()), "--experiment", a.experiment]
         if a.enable_autoregressive:
             cmd.append("--enable-autoregressive")
         print(" ".join(cmd))
@@ -84,16 +87,16 @@ def run_shard(a, jobs: list[dict]):
         r = j["real"]
         rows.append({
             **r,
-            "clip_id": f"{r['clip_id']}/{GENERATOR}/s{j['seed']}",
+            "clip_id": f"{r['clip_id']}/{gen_name}/s{j['seed']}",
             "is_real": False,
-            "generator": GENERATOR,
+            "generator": gen_name,
             "pair_id": r["clip_id"],
             "path": str(dst.relative_to(out)),
             "first_frame": str((Path(a.real_manifest).parent / r["first_frame"]).resolve()),
             "num_frames": len(frames),
             "resolution": [a.out_resolution, a.out_resolution],
             "seed": j["seed"],
-            "generator_checkpoint": str(a.checkpoint),
+            "generator_checkpoint": str(a.checkpoint) if a.checkpoint else "nvidia/Cosmos-Predict2.5-2B",
             "extras": {**(r.get("extras") or {}), "gen_resolution": [a.height, a.width], "guidance": a.guidance},
         })
     with open(out / f"manifest_shard{a.shard}.jsonl", "w") as f:
@@ -109,7 +112,7 @@ def main(argv=None):
     p.add_argument("--cosmos_repo", default="~/cosmos-predict2.5")
     p.add_argument("--cosmos_python", default=os.environ.get("COSMOS_PYTHON", sys.executable),
                    help="python of the cosmos-predict2.5 environment (default: $COSMOS_PYTHON)")
-    p.add_argument("--checkpoint", default=None)
+    p.add_argument("--checkpoint", default=None, help="converted LoRA checkpoint; omit for the zero-shot base model")
     p.add_argument("--experiment", default="predict2_lora_training_2b_libero")
     p.add_argument("--task_ids", type=int, nargs="*", default=None)
     p.add_argument("--frames_per_task", type=int, default=None,
@@ -133,8 +136,6 @@ def main(argv=None):
         (out / "manifest.jsonl").write_text("".join(rows))
         print(f"merged {len(rows)} rows into {out / 'manifest.jsonl'}")
         return
-    if not a.checkpoint:
-        p.error("--checkpoint is required unless --merge")
 
     real = [json.loads(l) for l in open(a.real_manifest) if l.strip()]
     if a.task_ids is not None:

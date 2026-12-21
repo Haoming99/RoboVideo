@@ -11,13 +11,13 @@
 #   bash scripts/policy/run_pilot.sh policies    # 3 GPUs, 20 runs
 #   bash scripts/policy/run_pilot.sh summarize
 #
-# See docs/policy/pilot.md for what each stage produces and the GPU-hour estimates.
+# See docs/utility_pilot.md for what each stage produces and the GPU-hour estimates.
 set -euo pipefail
 
 STAGE=${1:?stage}
 NUM_GPUS=${NUM_GPUS:-3}
 COSMOS_REPO=${COSMOS_REPO:-$HOME/cosmos-predict2.5}
-# Python of the cosmos-predict2.5 environment (its own uv/conda env, see docs/policy/setup.md).
+# Python of the cosmos-predict2.5 environment (its own uv/conda env, see docs/utility_pilot.md).
 export COSMOS_PYTHON=${COSMOS_PYTHON:-$COSMOS_REPO/.venv/bin/python}
 SUITE=libero_spatial
 REAL=data/libero/$SUITE
@@ -25,6 +25,8 @@ GEN=data/gen/cosmos_lora/$SUITE
 COSMOS_DATA=$PWD/data/cosmos_libero/train
 SEEDS=${SEEDS:-"0 1"}
 export MUJOCO_GL=${MUJOCO_GL:-egl}
+# Where Cosmos writes fine-tuning checkpoints (its default is /tmp).
+export IMAGINAIRE_OUTPUT_ROOT=${IMAGINAIRE_OUTPUT_ROOT:-$PWD/runs/cosmos}
 
 case $STAGE in
 export)
@@ -41,7 +43,7 @@ finetune)
     "$COSMOS_PYTHON" -m torch.distributed.run --nproc_per_node=$NUM_GPUS scripts/train.py \
       --config=cosmos_predict2/_src/predict2/configs/video2world/config.py -- \
       experiment=predict2_lora_training_2b_libero)
-  CK=${IMAGINAIRE_OUTPUT_ROOT:-/tmp/imaginaire4-output}/cosmos_predict_v2p5/lora/2b_libero_lora/checkpoints
+  CK=$IMAGINAIRE_OUTPUT_ROOT/cosmos_predict_v2p5/lora/2b_libero_lora/checkpoints
   IT=$(cat "$CK/latest_checkpoint.txt")
   (cd "$COSMOS_REPO" && "$COSMOS_PYTHON" scripts/convert_distcp_to_pt.py "$CK/$IT/model" "$CK/$IT")
   echo "checkpoint: $CK/$IT/model_ema_bf16.pt   (export COSMOS_CKPT to this path)"

@@ -69,7 +69,7 @@ def _libero():
         from libero.libero import benchmark, get_libero_path
     except ImportError as e:  # pragma: no cover - depends on the GPU machine
         raise ImportError(
-            "LIBERO is not installed. See docs/policy/setup.md for the install steps."
+            "LIBERO is not installed. See docs/utility_pilot.md (setup) for the install steps."
         ) from e
     return benchmark, get_libero_path
 
@@ -98,9 +98,15 @@ def list_tasks(suite: str, dataset_root: str | os.PathLike | None = None) -> lis
 
 
 def load_init_states(suite: str, task_id: int) -> np.ndarray:
-    benchmark, _ = _libero()
-    bench = benchmark.get_benchmark_dict()[suite]()
-    return np.asarray(bench.get_task_init_states(task_id))
+    """The suite's fixed evaluation initial states (50 per task).
+
+    Loaded here rather than with LIBERO's own helper, which calls ``torch.load`` without
+    ``weights_only=False`` and therefore fails on torch >= 2.6.
+    """
+    import torch
+
+    task = list_tasks(suite)[task_id]
+    return np.asarray(torch.load(task.init_states_file, weights_only=False))
 
 
 def iter_demos(task: TaskInfo, max_demos: int | None = None, with_wrist: bool = False):
