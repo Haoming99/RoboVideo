@@ -10,7 +10,7 @@ set -euo pipefail
 
 WORK=${WORK:-datasets/build}               # intermediate files
 RELEASE=${RELEASE:-release/robovideo_rvg_v0}
-N_PER_DATASET=${N_PER_DATASET:-250}        # real clips per source dataset
+N_PER_DATASET=${N_PER_DATASET:-100}        # real clips per source dataset
 DATASETS=${DATASETS:-"droid bridge"}
 GENERATORS=${GENERATORS:-"cosmos3-nano wan2.2-i2v-a14b"}   # optional: cosmos3-super-i2v-4step
 SEEDS=${SEEDS:-0}                          # one generated clip per seed per model

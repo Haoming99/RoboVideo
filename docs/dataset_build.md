@@ -2,7 +2,7 @@
 
 This is the only part of this repository you need to run. It produces one dataset
 folder (and a `.tar` of it) to hand back to the research team. Hands-on time is about
-an hour; generation then runs unattended for roughly a day on 3 H100s.
+an hour; generation then runs unattended for roughly 8 hours on 3 H100s.
 
 **What gets built:** real robot clips from DROID (Franka arm) and BridgeData V2 (WidowX
 arm), and for each real clip one "generated twin" per video model, produced from the
@@ -63,8 +63,8 @@ Every line should say `[ ok ]`. If not, see Troubleshooting.
 STAGE=export bash scripts/dataset/build_dataset.sh
 ```
 
-Writes `datasets/build/real.jsonl` and `datasets/build/real/` (250 DROID + 250 Bridge clips
-by default; set `N_PER_DATASET` to change).
+Writes `datasets/build/real.jsonl` and `datasets/build/real/` (100 DROID + 100 Bridge clips
+by default, so 200 real clips; set `N_PER_DATASET` to change).
 
 ## 4. Smoke test (1 GPU, under an hour including model downloads)
 
@@ -90,9 +90,9 @@ GPUS=0,1,2 STAGE=generate bash scripts/dataset/build_dataset.sh
 
 One process per GPU per model; logs are in `datasets/build/logs/`. Generation resumes where
 it stopped, so after any interruption run the same command again. Rough cost at the defaults
-(500 real clips, 480p, about 5 s per clip) from the model makers' published H100 timings:
-Wan2.2-I2V-A14B about 5.5 minutes per clip (about 15 hours on 3 GPUs), Cosmos3-Nano about
-1 minute per clip (about 3 hours on 3 GPUs). The smoke test gives the real numbers.
+(200 real clips, so 200 generated clips per model, 480p, about 5 s per clip) from the model
+makers' published H100 timings: Wan2.2-I2V-A14B about 5.5 minutes per clip (about 6 hours on
+3 GPUs), Cosmos3-Nano about 1 minute per clip (about 1.5 hours on 3 GPUs). The smoke test gives the real numbers.
 
 ## 6. Package the dataset
 
@@ -119,7 +119,7 @@ All are environment variables for `scripts/dataset/build_dataset.sh`:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `N_PER_DATASET` | `250` | Real clips per source dataset |
+| `N_PER_DATASET` | `100` | Real clips per source dataset (200 real clips with the default two datasets) |
 | `DATASETS` | `droid bridge` | Source datasets (`fractal` also available) |
 | `GENERATORS` | `cosmos3-nano wan2.2-i2v-a14b` | Video models |
 | `SEEDS` | `0` | Generated clips per real clip and model (e.g. `"0 1"` for two) |
