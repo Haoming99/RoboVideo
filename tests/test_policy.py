@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
+torch = pytest.importorskip("torch")
 
 sys.path.insert(0, str(Path(__file__).parent))
 from policy_helpers import fake_episode, write_fake_trajs  # noqa: E402
