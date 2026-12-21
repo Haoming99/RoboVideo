@@ -34,9 +34,12 @@ python scripts/check_env.py
 | Pilot | Question | Runbook |
 | --- | --- | --- |
 | Detection | Can a model tell generated robot videos from real ones? | [docs/detection_pilot.md](docs/detection_pilot.md) |
-| Utility | Do generated robot videos help policy learning? | docs/utility_pilot.md (added by the utility pipeline) |
+| Utility | Do generated robot videos help policy learning? | [docs/utility_pilot.md](docs/utility_pilot.md) |
 
 Each runbook is self-contained: setup, smoke test, full run, and what to send back.
+The quick-start environment above is for the detection pilot. The utility pilot uses its own conda env
+(`robovideo-libero`, Python 3.10, created by `scripts/policy/setup_envs.sh`) because LIBERO and robosuite 1.4
+need it; follow its runbook for setup.
 
 ## Detection pipeline
 
